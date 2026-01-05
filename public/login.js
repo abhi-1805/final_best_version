@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
   signupForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const password = document.getElementById("signupEmail").value;
+    const password = document.getElementById("signupPassword").value;
     const confirmPassword = document.getElementById("signupPassword").value;
 
     if (password !== confirmPassword) {
@@ -71,13 +71,14 @@ document.addEventListener("DOMContentLoaded", () => {
       firstName: document.getElementById("fName").value,
       lastName: document.getElementById("branch").value,
       age: document.getElementById("year").value,
-      email: document.getElementById("rollno").value,
+      email: document.getElementById("signupEmail").value,   // REAL EMAIL
+      rollNo: document.getElementById("rollno").value,
       password: password
     };
 
     try {
       const response = await fetch(
-        "https://backend-90uj.onrender.com/api/signup",
+        "https://backend-vlnh.onrender.com/api/signup",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -112,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(
-        "https://backend-90uj.onrender.com/api/signin",
+        "https://backend-vlnh.onrender.com/api/signin",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

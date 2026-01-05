@@ -1,5 +1,5 @@
 // Global variables
-<script src="config.js"></script>
+//<script src="config.js"></script>
 
 
 let socket;
@@ -11,7 +11,7 @@ let unreadMessages = {}; // Store unread message counts per user
 let lastMessageTimes = {}; // Store last message timestamps per user
 
 // Initialize when page loads
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     // Check if user is logged in
     const userData = localStorage.getItem('user');
     if (!userData) {
@@ -26,7 +26,9 @@ document.addEventListener('DOMContentLoaded', function() {
     initSocket();
     
     // Load users
-    loadUsers();
+    //loadUsers();
+
+    await loadUsers();
     
     // Setup event listeners
     setupEventListeners();
@@ -77,13 +79,18 @@ function initSocket() {
         // If the message is from the currently selected user, display it immediately
         if (selectedUser && data.sender === selectedUser.email) {
             displayMessage(data);
+             // mark instantly
+            markMessagesAsRead(data.sender);
+
+             // reset unread count for this user
+            unreadMessages[data.sender] = 0;
         } else {
             // Add to unread messages count
-            if (!unreadMessages[data.sender]) {
-                unreadMessages[data.sender] = 0;
-            }
-            unreadMessages[data.sender]++;
-            
+           // if (!unreadMessages[data.sender]) {
+              //  unreadMessages[data.sender] = 0;
+           // }
+            //unreadMessages[data.sender]++;
+            unreadMessages[data.sender] = (unreadMessages[data.sender] || 0) + 1;
             // Show desktop notification
             const senderUser = users.find(user => user.email === data.sender);
             if (senderUser) {
@@ -250,11 +257,11 @@ async function selectUser(user) {
     console.log('Selected user:', selectedUser);
     
     // Mark messages as read for this user
-    if (unreadMessages[user.email]) {
+   // if (unreadMessages[user.email]) {
         await markMessagesAsRead(user.email);
         delete unreadMessages[user.email];
         updateTotalUnreadCount();
-    }
+    //}
     
     // Update UI - Remove active class from all items
     document.querySelectorAll('.user-item').forEach(item => {
@@ -306,10 +313,18 @@ async function markMessagesAsRead(senderEmail) {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                receiver: currentUser.email,
-                sender: senderEmail
+                sender: senderEmail,
+                receiver: currentUser.email
             })
         });
+        if (window.opener && window.opener.loadUnreadMessageCount) {
+            window.opener.loadUnreadMessageCount();
+        }
+
+        if (typeof loadUnreadMessageCount === "function") {
+            loadUnreadMessageCount();
+        }
+
     } catch (error) {
         console.error('Error marking messages as read:', error);
     }
